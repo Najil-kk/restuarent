@@ -1,15 +1,22 @@
 const products = [
-    {name:"Chicken Biriyani", price:150}, {name:"Beef Biriyani", price:180},
-    {name:"Fried Rice", price:120}, {name:"Chicken Fried Rice", price:160},
-    {name:"Porotta", price:15}, {name:"Chicken Curry", price:120},
-    {name:"Beef Curry", price:150}, {name:"Masala Dosa", price:60},
-    {name:"Veg Meals", price:100}, {name:"Fresh Lime", price:30},
-    {name:"Tea", price:15}, {name:"Coffee", price:25}
+    {name:"Alfaham Mandi", price:220, tag:"Signature"},
+    {name:"Chicken Biriyani", price:150, tag:"Dum Special"},
+    {name:"Beef Biriyani", price:180, tag:"Dum Special"},
+    {name:"Fried Rice", price:120},
+    {name:"Chicken Fried Rice", price:160},
+    {name:"Porotta", price:15},
+    {name:"Chicken Curry", price:120},
+    {name:"Beef Curry", price:150},
+    {name:"Masala Dosa", price:60},
+    {name:"Veg Meals", price:100},
+    {name:"Fresh Lime", price:30},
+    {name:"Tea", price:15},
+    {name:"Coffee", price:25}
 ];
 const GST_RATE = 0.05, SHOP = "TASTY RESTAURANT";
 const BILLS_KEY = "tasty_bills", SEQ_KEY = "tasty_seq";
 
-let cart = [], orderType = "Dine-in";
+let cart = [], orderType = "Dine-in", lastAddedName = null;
 const $ = id => document.getElementById(id);
 const money = a => "₹" + Number(a).toFixed(2);
 const esc = v => String(v).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -24,17 +31,22 @@ function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add
 function showMenu() {
     $("menu").innerHTML = products.map((p, i) => `
         <div class="menu-item">
-            <div><strong>${p.name}</strong><br>${money(p.price)}</div>
+            <div>
+                <strong>${esc(p.name)}</strong>
+                ${p.tag ? `<span class="featured-tag">${esc(p.tag)}</span>` : ""}
+                <br><span class="price">${money(p.price)}</span>
+            </div>
             <button onclick="addItem(${i})">Add +</button>
         </div>`).join("");
 }
 function addItem(i) {
     const p = products[i], ex = cart.find(c => c.name === p.name);
     if (ex) ex.qty++; else cart.push({name:p.name, price:p.price, qty:1});
+    lastAddedName = p.name;
     updateBill();
 }
-function changeQty(i, n) { cart[i].qty += n; if (cart[i].qty <= 0) cart.splice(i, 1); updateBill(); }
-function removeItem(i) { cart.splice(i, 1); updateBill(); }
+function changeQty(i, n) { cart[i].qty += n; if (cart[i].qty <= 0) cart.splice(i, 1); lastAddedName = null; updateBill(); }
+function removeItem(i) { cart.splice(i, 1); lastAddedName = null; updateBill(); }
 
 function totals() {
     const subtotal = cart.reduce((s, i) => s + i.price * i.qty, 0);
@@ -45,12 +57,13 @@ function totals() {
 
 function updateBill() {
     $("billItems").innerHTML = cart.length ? cart.map((it, i) => `
-        <tr>
-            <td>${it.name}</td><td>${money(it.price)}</td>
+        <tr class="${it.name === lastAddedName ? "item-pop" : ""}">
+            <td>${esc(it.name)}</td><td>${money(it.price)}</td>
             <td><button class="qty-btn" onclick="changeQty(${i},-1)">-</button>${it.qty}<button class="qty-btn" onclick="changeQty(${i},1)">+</button></td>
             <td>${money(it.price * it.qty)}</td>
             <td><button class="remove-btn" onclick="removeItem(${i})">✕</button></td>
         </tr>`).join("") : `<tr><td colspan="5" class="empty">No items added</td></tr>`;
+    lastAddedName = null;
     const t = totals();
     $("subtotal").textContent = money(t.subtotal);
     $("gst").textContent = money(t.gst);
@@ -155,7 +168,7 @@ function printBill(b) {
 function rangeStart(p) {
     const n = new Date(), d = new Date(n.getFullYear(), n.getMonth(), n.getDate());
     if (p === "today") return d;
-    if (p === "week") { d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d; } // Monday
+    if (p === "week") { d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d; }
     if (p === "month") return new Date(n.getFullYear(), n.getMonth(), 1);
     if (p === "year") return new Date(n.getFullYear(), 0, 1);
     return new Date(0);
