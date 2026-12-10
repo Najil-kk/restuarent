@@ -3,26 +3,54 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Restaurant Billing System</title>
+<title>Tasty Restaurant — Billing &amp; Sales Suite</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-<header>
-    <h1>🍽️ TASTY RESTAURANT</h1>
-    <p>Restaurant Billing Management System</p>
+<header class="hero">
+    <div class="hero-inner">
+        <div class="hero-copy">
+            <span class="eyebrow">Authentic Kitchen &amp; POS</span>
+            <h1>TASTY RESTAURANT</h1>
+            <p>Warm hospitality, smoky charcoal Alfaham Mandi, aromatic Dum Biriyani, and fast billing.</p>
+        </div>
+
+        <div class="food-stage" aria-hidden="true">
+            <div class="food-card mandi-anim">
+                <div class="steam-wrap">
+                    <span></span><span></span><span></span>
+                </div>
+                <span class="food-emoji">🍗</span>
+                <span class="food-label">Alfaham Mandi</span>
+            </div>
+            <div class="food-card biriyani-anim">
+                <div class="steam-wrap">
+                    <span></span><span></span><span></span>
+                </div>
+                <span class="food-emoji">🍛</span>
+                <span class="food-label">Dum Biriyani</span>
+            </div>
+        </div>
+    </div>
 </header>
 
-<nav class="tabs">
-    <button class="tab active" data-tab="billing">Billing</button>
-    <button class="tab" data-tab="reports">Sales Reports</button>
+<nav class="tabs" role="tablist">
+    <button class="tab active" data-tab="billing" role="tab">Billing Desk</button>
+    <button class="tab" data-tab="reports" role="tab">Sales Reports</button>
 </nav>
 
 <main id="billing" class="page">
 <div class="container">
 
     <section class="panel">
-        <h2>Food Menu</h2>
+        <div class="panel-head">
+            <h2>Food Menu</h2>
+            <span class="menu-badge">Freshly Prepared</span>
+        </div>
         <div id="menu"></div>
     </section>
 
@@ -43,7 +71,9 @@
             <input type="number" id="deliveryCharge" placeholder="Delivery Charge (₹)" min="0" value="">
         </div>
 
-        <h2>Order Bill <small id="billNo"></small></h2>
+        <div class="bill-header">
+            <h2>Order Bill <small id="billNo"></small></h2>
+        </div>
         <table>
             <thead>
                 <tr><th>Item</th><th>Price</th><th>Qty</th><th>Total</th><th></th></tr>
